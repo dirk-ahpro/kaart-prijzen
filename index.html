@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Kaart prijzen hoornaar</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+  #map { height: 100vh; }
+</style>
+</head>
+
+<body>
+<div id="map"></div>
+
+<script>
+// kaart starten
+var map = L.map('map').setView([51.16, 4.7], 10);
+
+// kaartlaag
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap'
+}).addTo(map);
+
+// jouw prijzen
+const prijzen = {
+  "Nijlen": 50,
+
+  "Pulle": 60, "Grobbendonk": 60, "Bouwel": 60,
+  "Herenthout": 60, "Bevel": 60, "Gestel": 60,
+  "Berlaar": 60, "Kessel": 60, "Emblem": 60,
+  "Broechem": 60, "Viersel": 60, "Massenhoven": 60,
+  "Zandhoven": 60, "Pulderbos": 60,
+
+  "Zoersel": 70, "Vorselaar": 70, "Herentals": 70,
+  "Noorderwijk": 70, "Morkhoven": 70, "Wiekevorst": 70,
+  "Hulshout": 70, "Itegem": 70, "Hallaar": 70,
+  "Heist-op-den-Berg": 70, "Berlaar-Heikant": 70,
+  "Beerzel": 70, "Putte": 70, "Koningshooikt": 70,
+  "Onze-Lieve-Vrouw-Waver": 70, "Lier": 70,
+  "Boechout": 70, "Vremde": 70, "Ranst": 70,
+  "Wommelgem": 70, "Oelegem": 70, "Wijnegem": 70,
+  "Schilde": 70, "Halle": 70, "Sint-Antonius": 70
+};
+
+// kleur functie
+function getColor(p) {
+  return p == 50 ? "#2ECC71" :
+         p == 60 ? "#F39C12" :
+                   "#E74C3C";
+}
+
+// laad geojson
+fetch("https://raw.githubusercontent.com/jorisvandenbossche/belgium-geojson/master/municipalities.geojson")
+.then(res => res.json())
+.then(data => {
+
+  L.geoJSON(data, {
+    style: function(feature) {
+      let naam = feature.properties.name;
+      let prijs = prijzen[naam];
+
+      if (!prijs) return { fillOpacity: 0 };
+
+      return {
+        fillColor: getColor(prijs),
+        weight: 1,
+        color: "white",
+        fillOpacity: 0.7
+      };
+    },
+
+    onEachFeature: function(feature, layer) {
+      let naam = feature.properties.name;
+      let prijs = prijzen[naam];
+
+      if (prijs) {
+        layer.bindPopup("<b>" + naam + "</b><br>Prijs: €" + prijs);
+      }
+    }
+
+  }).addTo(map);
+
+});
+</script>
+
+</body>
+</html>
